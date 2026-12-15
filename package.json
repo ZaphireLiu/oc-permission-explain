@@ -1,0 +1,15 @@
+{
+  "name": "opencode-permission-explainer",
+  "version": "0.1.0",
+  "description": "Append a model-generated one-line explanation to OpenCode permission prompts on ask",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tui": "./tui.ts"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "permission"
+  ]
+}
