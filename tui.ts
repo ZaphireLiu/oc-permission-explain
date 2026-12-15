@@ -8,6 +8,20 @@ function expandHome(path: string): string {
   return path
 }
 
+function sessionRoot(context: any, sessionID: string): string {
+  try {
+    return context.data.session.root(sessionID) ?? sessionID
+  } catch {
+    return sessionID
+  }
+}
+
+function isViewingSession(context: any, sessionID: string, route: any): boolean {
+  if (!sessionID) return false
+  if (route?.type !== "session" || typeof route.sessionID !== "string") return false
+  return sessionRoot(context, route.sessionID) === sessionRoot(context, sessionID)
+}
+
 function explanationFrom(message: unknown): string {
   if (typeof message !== "string") return ""
   const lines = message
@@ -47,20 +61,27 @@ export default Plugin.define({
     const stop = context.data.on("permission.asked", (event: any) => {
       const raw = event?.data?.message
       const text = explanationFrom(raw)
+      const sessionID = typeof event?.data?.sessionID === "string" ? event.data.sessionID : ""
+      const route = context.ui.router.current()
+      const viewing = isViewingSession(context, sessionID, route)
       void log({
         event: "tui.permission.asked",
-        sessionID: event?.data?.sessionID,
+        sessionID,
         requestID: event?.data?.id,
+        routeType: route?.type,
+        routeSessionID: route?.type === "session" ? route.sessionID : undefined,
+        viewing,
         hasMessage: typeof raw === "string" && raw.length > 0,
         text: text.slice(0, 120),
       })
       if (!text) return
+      if (!viewing) return
       context.ui.toast.show({
         title: "权限说明",
         message: text,
         variant: "info",
         duration: 300000,
-        sessionID: event?.data?.sessionID,
+        sessionID,
       })
     })
     return () => stop()

@@ -59,9 +59,9 @@
 
 - 仅在 `permission.evaluate` 且 `event.effect === "ask"` 时工作；`allow` / `deny` 不处理。
 - 生成说明追加到已有 `event.message`，不覆盖其它插件留下的说明。
-- 自带 TUI 部分（`tui.ts`）：监听 `permission.asked`，把 `message` 中的 `说明：...` 以 TUI toast 显示 5 分钟（当前 TUI 权限弹窗本体不渲染 `request.message`）。
+- 自带 TUI 部分（`tui.ts`）：监听 `permission.asked`，仅当当前 TUI 正在查看该会话（同一 root 会话）时，把 `message` 中的 `说明：...` 以 TUI toast 显示 5 分钟（当前 TUI 权限弹窗本体不渲染 `request.message`）。
 - 会话内容与推理片段视为不可信输入，发送前做长度限制与基础密钥脱敏；模型输出限制为单行纯文本。
 
-## 已知问题
+## 已知限制
 
-- TUI toast 会广播到所有连接同一 OpenCode server 的 TUI 实例；关闭/等待一个 TUI 中的 toast 不会同步移除其它实例上的 toast，剩下的 TUI 仍会继续显示。当前先记录，暂不修改。
+- 若多个 TUI 同时查看同一会话，它们仍会各自显示一条本地 toast；原生 toast 没有跨实例关闭 API，在一个 TUI 中关闭不会同步移除其它实例中的 toast。
